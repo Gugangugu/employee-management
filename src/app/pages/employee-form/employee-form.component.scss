@@ -1,0 +1,60 @@
+.container{
+  max-width:900px;
+  margin:auto;
+}
+
+mat-card{
+  padding:25px;
+  border-radius:10px;
+  box-shadow:0 2px 10px rgba(0,0,0,.1);
+}
+
+h2{
+  font-weight:600;
+  margin-bottom:20px;
+}
+
+.form-label{
+  font-weight:500;
+  margin-bottom:6px;
+}
+
+.form-control,
+.form-select{
+  height:45px;
+  border-radius:6px;
+}
+
+textarea.form-control{
+  height:110px;
+  resize:none;
+}
+
+.text-danger{
+  font-size:12px;
+}
+
+button{
+  min-width:120px;
+}
+
+.d-flex{
+  flex-wrap:wrap;
+}
+
+@media(max-width:768px){
+
+  mat-card{
+    padding:15px;
+  }
+
+  .d-flex{
+    flex-direction:column;
+  }
+
+  button{
+    width:100%;
+    margin-bottom:10px;
+  }
+
+}

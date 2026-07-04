@@ -1,0 +1,20 @@
+export const Departments: string[] = [
+  'HR',
+  'Developer',
+  'Testing',
+  'Finance',
+  'Admin',
+  'Sales',
+  'Support',
+  'Accounting',
+  'Business Development',
+  'Engineering',
+  'Human Resources',
+  'Legal',
+  'Marketing',
+  'Product Management',
+  'Research and Development',
+  'Services',
+  'Support',
+  'Training'
+];
