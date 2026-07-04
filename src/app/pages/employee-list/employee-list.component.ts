@@ -116,6 +116,25 @@ sort!: MatSort;
         address: this.formatAddress(emp.address)
       }));
 
+      const localEmployees = JSON.parse(
+  localStorage.getItem('localEmployees') || '[]'
+);
+
+this.employees.push(
+  ...localEmployees.map((emp: any) => ({
+    id: emp.id,
+    name: `${emp.firstName} ${emp.lastName}`,
+    firstName: emp.firstName,
+    lastName: emp.lastName,
+    email: emp.email,
+    phone: emp.phone,
+    department: emp.company.department,
+    joiningDate: emp.birthDate,
+    salary: this.getStoredSalary(emp.id),
+    address: emp.address
+  }))
+);
+
   const stateEmployee = history.state.employee;
 
 if (stateEmployee) {

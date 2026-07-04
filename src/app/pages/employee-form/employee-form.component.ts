@@ -69,46 +69,76 @@ ngOnInit(): void {
     });
   }
 
-  loadEmployee(): void {
+ loadEmployee(): void {
 
-      const employee = history.state.employee;
+  // First check navigation state
+  const stateEmployee = history.state.employee;
 
-  if (employee) {
+  if (stateEmployee) {
 
     this.employeeForm.patchValue({
-      firstName: employee.firstName,
-      lastName: employee.lastName,
-      email: employee.email,
-      phone: employee.phone,
-      department: employee.department ?? employee.company?.department,
-      joiningDate: employee.birthDate,
-       salary: this.getStoredSalary(this.employeeId),
-       address: this.formatAddress(employee.address)
+      firstName: stateEmployee.firstName,
+      lastName: stateEmployee.lastName,
+      email: stateEmployee.email,
+      phone: stateEmployee.phone,
+      department: stateEmployee.department ?? stateEmployee.company?.department,
+      joiningDate: stateEmployee.birthDate,
+      salary: this.getStoredSalary(stateEmployee.id),
+      address: this.formatAddress(stateEmployee.address)
     });
 
     return;
   }
 
+  // Local employee
+  if (this.employeeId > 30) {
+
+    const employees = JSON.parse(
+      localStorage.getItem('localEmployees') || '[]'
+    );
+
+    const employee = employees.find((e: any) => e.id === this.employeeId);
+
+    if (employee) {
+
+      this.employeeForm.patchValue({
+        firstName: employee.firstName,
+        lastName: employee.lastName,
+        email: employee.email,
+        phone: employee.phone,
+        department: employee.company.department,
+        joiningDate: employee.birthDate,
+        salary: employee.salary,
+        address: employee.address
+      });
+
+      return;
+    }
+  }
+
+  // API employee
   this.employeeService.getEmployee(this.employeeId).subscribe({
 
     next: (employee) => {
 
-      const department = employee.company?.department;
+      const department = employee.company.department;
 
       if (!this.departments.includes(department)) {
         this.departments.push(department);
         this.departments.sort();
       }
 
-       this.employeeForm.patchValue({
+      this.employeeForm.patchValue({
+
         firstName: employee.firstName,
         lastName: employee.lastName,
         email: employee.email,
         phone: employee.phone,
-        department: department,
+        department,
         joiningDate: employee.birthDate,
-        salary: this.getStoredSalaryFromLocal(employee.id),
+        salary: this.getStoredSalary(employee.id),
         address: this.formatAddress(employee.address)
+
       });
 
     },
@@ -158,18 +188,61 @@ ngOnInit(): void {
     }
   }
 
-  addEmployee(payload: any): void {
-    const id = Date.now(); 
+  // addEmployee(payload: any): void {
+  //   const id = Date.now(); 
 
-  localStorage.setItem('salary_' + id, String(payload.salary));
-   const employeeToSend = {
+  // localStorage.setItem('salary_' + id, String(payload.salary));
+  //  const employeeToSend = {
+  //   id,
+  //   ...payload,
+  //    birthDate: payload.birthDate 
+  // };
+
+  // this.employeeService.addEmployee(employeeToSend).subscribe({
+  //   next: (employee) => {
+
+  //     this.snackbar.success('Employee added successfully.');
+
+  //     this.router.navigate(['/employees'], {
+  //       state: { employee: employeeToSend }
+  //     });
+
+  //   },
+  //     error: () => {
+  //       this.snackbar.error('Failed to add employee.');
+  //     }
+  //   });
+  // }
+  addEmployee(payload: any): void {
+
+  const id = Date.now();
+
+  const employeeToSend = {
     id,
-    ...payload,
-     birthDate: payload.birthDate 
+    ...payload
   };
 
+  // Save salary
+  localStorage.setItem(
+    'salary_' + id,
+    String(payload.salary)
+  );
+
+  // Save employee locally
+  const employees = JSON.parse(
+    localStorage.getItem('localEmployees') || '[]'
+  );
+
+  employees.push(employeeToSend);
+
+  localStorage.setItem(
+    'localEmployees',
+    JSON.stringify(employees)
+  );
+
   this.employeeService.addEmployee(employeeToSend).subscribe({
-    next: (employee) => {
+
+    next: () => {
 
       this.snackbar.success('Employee added successfully.');
 
@@ -178,27 +251,46 @@ ngOnInit(): void {
       });
 
     },
-      error: () => {
-        this.snackbar.error('Failed to add employee.');
-      }
-    });
-  }
 
- updateEmployee(payload: any): void {
+    error: () => {
+      this.snackbar.error('Failed to add employee.');
+    }
+
+  });
+
+}
+
+updateEmployee(payload: any): void {
 
   localStorage.setItem(
     'salary_' + this.employeeId,
-    String(Number(payload.salary))
+    String(payload.salary)
   );
 
-  // Local employee (added manually)
+  // Local employee
   if (this.employeeId > 30) {
+
+    const employees = JSON.parse(
+      localStorage.getItem('localEmployees') || '[]'
+    );
+
+    const index = employees.findIndex(
+      (e: any) => e.id === this.employeeId
+    );
 
     const updated = {
       id: this.employeeId,
-      ...payload,
-      birthDate: payload.birthDate
+      ...payload
     };
+
+    if (index !== -1) {
+      employees[index] = updated;
+    }
+
+    localStorage.setItem(
+      'localEmployees',
+      JSON.stringify(employees)
+    );
 
     this.snackbar.success('Employee updated successfully.');
 
@@ -209,21 +301,30 @@ ngOnInit(): void {
     return;
   }
 
-  // Existing API employee
+  // API employee
   this.employeeService.updateEmployee(this.employeeId, payload).subscribe({
-    next: (employee) => {
+
+    next: () => {
+
+      const updated = {
+        id: this.employeeId,
+        ...payload
+      };
 
       this.snackbar.success('Employee updated successfully.');
 
       this.router.navigate(['/employees'], {
-        state: { employee }
+        state: { employee: updated }
       });
 
     },
+
     error: () => {
       this.snackbar.error('Failed to update employee.');
     }
+
   });
+
 }
 
   resetForm(): void {
